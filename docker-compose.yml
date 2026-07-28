@@ -1,0 +1,212 @@
+services:
+  traefik:
+    image: traefik:v3
+    command:
+      - --api.dashboard=true
+      - --api.insecure=true
+      - --providers.docker=true
+      - --providers.docker.endpoint=unix:///var/run/docker.sock
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+    environment:
+      DOCKER_API_VERSION: "1.44"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - inventory
+
+  pencatatan:
+    build: .
+    depends_on:
+      migrasi:
+        condition: service_completed_successfully
+    environment:
+      APP_NAME: Inventory Sepatu
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:-base64:1tZuS23VvJb1DvBcseJL6Km8EWhS446WXYNJij6+aIM=}
+      APP_DEBUG: "true"
+      APP_URL: ${APP_URL:-http://pencatatan.localhost}
+      SERVICE_ROLE: pencatatan
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+      DB_HOST: ${DB_HOST:-ep-misty-sunset-aof6fnhh.c-2.ap-southeast-1.aws.neon.tech}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DATABASE: ${DB_DATABASE:-neondb}
+      DB_USERNAME: ${DB_USERNAME:-neondb_owner}
+      DB_PASSWORD: ${DB_PASSWORD:-npg_9HVAeoBz4rXO}
+      DB_SSLMODE: ${DB_SSLMODE:-require}
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      OAUTH_PROVIDER: ${OAUTH_PROVIDER:-google}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/auth/google/callback}
+      DOKU_CLIENT_ID: ${DOKU_CLIENT_ID:-}
+      DOKU_SECRET_KEY: ${DOKU_SECRET_KEY:-}
+      DOKU_ENV: ${DOKU_ENV:-sandbox}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.pencatatan.rule=Host(`pencatatan.localhost`)
+      - traefik.http.routers.pencatatan.entrypoints=web
+      - traefik.http.services.pencatatan.loadbalancer.server.port=8000
+    ports:
+      - "8000:8000"
+    networks:
+      - inventory
+
+  ecommerce:
+    build: .
+    depends_on:
+      migrasi:
+        condition: service_completed_successfully
+    environment:
+      APP_NAME: Inventory Sepatu
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:-base64:1tZuS23VvJb1DvBcseJL6Km8EWhS446WXYNJij6+aIM=}
+      APP_DEBUG: "true"
+      APP_URL: http://ecommerce.localhost
+      SERVICE_ROLE: ecommerce
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+      DB_HOST: ${DB_HOST:-ep-misty-sunset-aof6fnhh.c-2.ap-southeast-1.aws.neon.tech}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DATABASE: ${DB_DATABASE:-neondb}
+      DB_USERNAME: ${DB_USERNAME:-neondb_owner}
+      DB_PASSWORD: ${DB_PASSWORD:-npg_9HVAeoBz4rXO}
+      DB_SSLMODE: ${DB_SSLMODE:-require}
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      OAUTH_PROVIDER: ${OAUTH_PROVIDER:-google}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/auth/google/callback}
+      DOKU_CLIENT_ID: ${DOKU_CLIENT_ID:-}
+      DOKU_SECRET_KEY: ${DOKU_SECRET_KEY:-}
+      DOKU_ENV: ${DOKU_ENV:-sandbox}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.ecommerce.rule=Host(`ecommerce.localhost`)
+      - traefik.http.routers.ecommerce.entrypoints=web
+      - traefik.http.services.ecommerce.loadbalancer.server.port=8000
+    networks:
+      - inventory
+
+  cetak-laporan:
+    build: .
+    depends_on:
+      migrasi:
+        condition: service_completed_successfully
+    environment:
+      APP_NAME: Inventory Sepatu
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:-base64:1tZuS23VvJb1DvBcseJL6Km8EWhS446WXYNJij6+aIM=}
+      APP_DEBUG: "true"
+      APP_URL: http://laporan.localhost
+      SERVICE_ROLE: cetak-laporan
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+      DB_HOST: ${DB_HOST:-ep-misty-sunset-aof6fnhh.c-2.ap-southeast-1.aws.neon.tech}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DATABASE: ${DB_DATABASE:-neondb}
+      DB_USERNAME: ${DB_USERNAME:-neondb_owner}
+      DB_PASSWORD: ${DB_PASSWORD:-npg_9HVAeoBz4rXO}
+      DB_SSLMODE: ${DB_SSLMODE:-require}
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      OAUTH_PROVIDER: ${OAUTH_PROVIDER:-google}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/auth/google/callback}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.laporan.rule=Host(`laporan.localhost`)
+      - traefik.http.routers.laporan.entrypoints=web
+      - traefik.http.services.laporan.loadbalancer.server.port=8000
+    networks:
+      - inventory
+
+  notif-komunikasi:
+    build: .
+    depends_on:
+      migrasi:
+        condition: service_completed_successfully
+    environment:
+      APP_NAME: Inventory Sepatu
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:-base64:1tZuS23VvJb1DvBcseJL6Km8EWhS446WXYNJij6+aIM=}
+      APP_DEBUG: "true"
+      APP_URL: http://komunikasi.localhost
+      SERVICE_ROLE: notif-komunikasi
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+      DB_HOST: ${DB_HOST:-ep-misty-sunset-aof6fnhh.c-2.ap-southeast-1.aws.neon.tech}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DATABASE: ${DB_DATABASE:-neondb}
+      DB_USERNAME: ${DB_USERNAME:-neondb_owner}
+      DB_PASSWORD: ${DB_PASSWORD:-npg_9HVAeoBz4rXO}
+      DB_SSLMODE: ${DB_SSLMODE:-require}
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      OAUTH_PROVIDER: ${OAUTH_PROVIDER:-google}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/auth/google/callback}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.komunikasi.rule=Host(`komunikasi.localhost`)
+      - traefik.http.routers.komunikasi.entrypoints=web
+      - traefik.http.services.komunikasi.loadbalancer.server.port=8000
+    networks:
+      - inventory
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.minio.rule=Host(`minio.localhost`)
+      - traefik.http.routers.minio.entrypoints=web
+      - traefik.http.services.minio.loadbalancer.server.port=9001
+    networks:
+      - inventory
+
+  migrasi:
+    build: .
+    command: ["sh", "-c", "mkdir -p /var/www/html/database && touch /var/www/html/database/database.sqlite && chmod 777 /var/www/html/database/database.sqlite && php artisan migrate --force && php artisan db:seed --force"]
+    restart: "no"
+    environment:
+      APP_NAME: Inventory Sepatu
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:-base64:1tZuS23VvJb1DvBcseJL6Km8EWhS446WXYNJij6+aIM=}
+      APP_DEBUG: "true"
+      APP_URL: http://pencatatan.localhost
+      SERVICE_ROLE: migrasi
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+      DB_HOST: ${DB_HOST:-ep-misty-sunset-aof6fnhh.c-2.ap-southeast-1.aws.neon.tech}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DATABASE: ${DB_DATABASE:-neondb}
+      DB_USERNAME: ${DB_USERNAME:-neondb_owner}
+      DB_PASSWORD: ${DB_PASSWORD:-npg_9HVAeoBz4rXO}
+      DB_SSLMODE: ${DB_SSLMODE:-require}
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      OAUTH_PROVIDER: ${OAUTH_PROVIDER:-google}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/auth/google/callback}
+    networks:
+      - inventory
+
+networks:
+  inventory:
+    driver: bridge
